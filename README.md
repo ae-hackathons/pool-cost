@@ -1,6 +1,6 @@
 # The Cost of Max
 
-[Open the experiment](index.html) · [Paper](paper.pdf) · [Lean proof](Pool.lean) · [Talk](talk.pdf)
+[Open the experiment](https://ae-hackathons.github.io/pool-cost/) · [Paper](paper.pdf) · [Lean proof](Pool.lean) · [Talk](talk.pdf)
 
 ![Network trace for four real inputs](cover.png)
 
