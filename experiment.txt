@@ -1,0 +1,7 @@
+width 0 tested 1 survived collision probes 0
+width 1 tested 20 survived collision probes 0
+width 2 tested 190 survived collision probes 0
+width 3 tested 1140 survived collision probes 0
+width 4 tested 4845 survived collision probes 0
+width 5 tested 15504 survived collision probes 32
+Construction agrees on 28,561 rational inputs. The universal claim is checked in Lean.

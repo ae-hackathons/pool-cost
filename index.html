@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Cost of Max · A ReLU experiment</title><link rel="stylesheet" href="style.css">
+<main><nav>02 / Neural networks<a href="#proof">Why five fail ↓</a></nav>
+<h1>The Cost of Max</h1><p>A pooling operation keeps the largest value in a patch of four numbers. Can a network made of simple switches do it exactly? Drag the inputs and trace each step.</p>
+<section><div><div class="values" id="inputs"></div>
+<div class="actions"><button id="minus">All negative</button><button id="tie">Tie</button><button id="random">Shuffle</button><button class="main" id="reset">Reset</button></div><p style="margin-top:18px">Each switch applies ReLU. It keeps positive values and turns everything else into zero. Lit numbers pass through.</p></div>
+<div class="panel layers" id="layers">
+<div class="tag">Layer 1 / six switches</div><div class="cells" id="first"></div>
+<p id="pairs"></p>
+<div class="tag" style="margin-top:26px">Layer 2 / three switches</div><div class="cells" id="second"></div>
+<div class="bar"><div><small>Network output</small><p id="calc"></p></div><div class="score" id="result"></div></div>
+<p id="match" role="status"></p></div></section>
+<article id="proof"><small>The result / four real inputs</small><h2>Why do we need six?</h2>
+<p><b>Our rules.</b> A first-layer switch can keep the positive part of a number, its negative, or the difference between two numbers. The second layer may use any finite number of switches with arbitrary weights and biases. The output combines those switches linearly with a bias. No shortcuts connect layers.</p>
+<p><b>Five switches leave no room to spare.</b> Each input needs a way to signal when it rises above the rest. A fifth switch has to detect negative values. Testing changes that would be invisible to the network forces every surviving comparison to use the same reference input.</p>
+<p><b>Try a three-way tie.</b> Hold the reference at zero. Start the other inputs at 1 and push one up by twice the amount the other two go down. Compare this with the reverse move. Repeat for each of the three choices.</p>
+<div class="panel"><label>Step size <output id="stepval"></output><input type="range" min="1" max="40" value="10" id="step"></label><p id="probe"></p><div class="score" id="gap"></div><small>Sum of three forward minus reverse gaps</small></div>
+<p>For the true maximum, the sum is positive at every step size shown. For a five-switch candidate it must be zero for all sufficiently small steps. Around the tie its first layer is linear along these moves. Each second-layer switch contributes a difference proportional to the move, and the three moves cancel. The slider illustrates the target. Lean handles steps arbitrarily close to zero.</p>
+<p><b>Six suffice.</b> For two numbers A and B, add B to the positive part of A − B. This gives the larger number. We do it twice and repeat for the winners. Two switches recover a signed B because B = ReLU(B) − ReLU(−B). The minimum of six concerns the first layer under these rules. The example uses three more switches in layer two.</p>
+<div class="actions"><a href="paper.pdf">Research note</a><a href="Pool.lean">Lean proof</a><a href="lean.txt">Build log</a><a href="talk.pdf">Slides</a></div></article></main>
+<div id="cover"><div><small>Neural networks / Lean 4</small><h1>The Cost<br>of Max</h1><p>Four inputs. One winner.<br>Why six first-layer switches are necessary in a comparison network.</p></div></div>
+<script>
+const $=id=>document.getElementById(id)
+const initial=[7,-3,2,5]
+$('inputs').innerHTML=initial.map((x,i)=>'<label><span class="bar"><small>'+('ABCD'[i])+'</small><output></output></span><input aria-label="Input '+('ABCD'[i])+'" type="range" min="-12" max="12" step="1" value="'+x+'"></label>').join('')
+const sliders=[...document.querySelectorAll('#inputs input')]
+function draw(id,names,raw){let values=raw.map(x=>Math.max(0,x));$(id).innerHTML=values.map((v,i)=>'<span class="'+(v?'live':'')+'"><small>'+names[i]+'</small>'+v+'</span>').join('');return values}
+function render(){let x=sliders.map(s=>+s.value),[a,b,c,d]=x,truth=Math.max(...x)
+sliders.forEach((s,i)=>{s.parentElement.className=x[i]===truth?'win':'';s.parentElement.querySelector('output').value=x[i]})
+let [u,p,q,v,r,s]=draw('first',['A−B','B','−B','C−D','D','−D'],[a-b,b,-b,c-d,d,-d])
+let l=u+p-q,m=v+r-s
+$('pairs').textContent='Pair winners   L = '+l+'   and   R = '+m
+let [j,k,h]=draw('second',['L−R','R','−R'],[l-m,m,-m])
+$('result').textContent=j+k-h;$('calc').textContent=j+' + '+k+' − '+h;$('match').textContent=truth===j+k-h?'Matches the largest input, '+truth+'.':'Mismatch'}
+function load(x){sliders.forEach((s,i)=>s.value=x[i]);render()}
+sliders.forEach(s=>s.oninput=render)
+$('reset').onclick=()=>load(initial);$('tie').onclick=()=>load([1,1,1,0]);$('minus').onclick=()=>load([-6,-3,-9,-7]);$('random').onclick=()=>load(initial.map(()=>Math.floor(Math.random()*25)-12))
+$('step').oninput=()=>{let t=+$('step').value/100;$('stepval').value=t.toFixed(2);$('probe').textContent='Forward maximum '+(1+2*t).toFixed(2)+'. Reverse maximum '+(1+t).toFixed(2)+'. Each move contributes '+t.toFixed(2)+'.';$('gap').textContent=(3*t).toFixed(2)}
+$('step').oninput();render()
+if(location.hash==='#cover'){document.body.className='cover';$('cover').append($('layers'))}
+</script></html>

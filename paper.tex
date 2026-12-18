@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newcommand{\R}{\mathbb R}
+\title{Six first-layer comparisons and sign gates suffice\\and are necessary for four-way max pooling}
+\author{Tiago de Gaspari}
+\date{Research note}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a two-hidden-layer ReLU network on four real inputs. Each
+first-layer unit applies ReLU to a signed coordinate or an ordered
+coordinate difference. The second layer has arbitrary finite width,
+weights and biases. We prove that the minimum first-layer width for
+exact maximum is six. Three second-layer units suffice at this width.
+A collision argument reduces a hypothetical five-unit solution to a
+shared reference, where three local perturbations contradict an odd-part
+identity. Both bounds are verified in Lean 4.
+\end{abstract}
+
+\section{Model and motivation}
+Max pooling replaces a patch by its largest activation. The identity
+$\max(a,b)=\rho(a-b)+b$, with $\rho(t)=\max(t,0)$, makes it tempting
+to count only comparisons. In a layered network the value $b$ must
+also reach the next layer, including when $b<0$.
+
+Let $I=\{1,2,3,4\}$. We allow the first-layer features
+\[
+ P_i=\rho(x_i),\qquad N_i=\rho(-x_i),\qquad
+ D_{ij}=\rho(x_i-x_j),\quad i\ne j.
+\]
+For a subset $S$ of features the output has the form
+\[
+ F(x)=c+\sum_{\ell=1}^{L} w_\ell
+ \rho\left(b_\ell+\sum_{g\in S}a_{\ell g}g(x)\right)
+\]
+with real coefficients and finite $L$. There are no skip connections.
+Repeated first-layer features can be merged by adding their outgoing
+weights. A self-comparison is identically zero and may be removed.
+
+\begin{theorem}
+The minimum $|S|$ for $F(x)=\max_i x_i$ on all of $\R^4$ is six.
+\end{theorem}
+The model fixes a dictionary of inexpensive operations. General
+depth and width results for max networks \cite{Safran} motivate the
+question. Our lower bound depends on this dictionary. Arbitrary first-layer
+affine forms, approximate computation, and nonnegative input domains
+are outside the theorem.
+
+\section{A six-unit construction}
+Use $D_{12}, P_2,N_2,D_{34},P_4,N_4$. The quantities
+\[
+ A=D_{12}+P_2-N_2,\qquad B=D_{34}+P_4-N_4
+\]
+are the two pairwise maxima. They are linear forms on the first layer.
+The three second-layer units produce $\rho(A-B),\rho(B),\rho(-B)$.
+Adding the first two and subtracting the third gives the maximum.
+This construction does not assert optimality of the second-layer width.
+
+\section{What a five-unit solution would have to see}
+If inputs have different maxima, at least one feature must distinguish
+them. This observation is independent of the downstream computation.
+
+\paragraph{Five necessary slots.}
+The vectors with all coordinates $-2$ and all coordinates $-1$ require
+some $N_d$. For each $i$, compare $e_i$ and $2e_i$, where $e_i$ is the
+$i$th unit vector. Only $P_i$ or a comparison $D_{ij}$ can separate
+them. These four disjoint groups and the negative feature exhaust a
+budget of five. Hence there is exactly one feature in each group.
+
+\paragraph{The reference must be carried.}
+Take $x_d=1$, $x_j=-2$ for all $j\ne d$, and increase all coordinates
+by one. Every difference stays fixed. The feature $N_d$ stays zero,
+as do all positive parts except $P_d$. The maximum changes, so
+$P_d$ must be present. In particular there is no $D_{dj}$.
+
+\paragraph{All comparisons must use the reference.}
+Fix $i\ne d$. Hold $x_d=0$, start $x_i=1$ and set the other two
+coordinates to $-2$. Increase all three nonreference coordinates by one.
+The maximum increases. Comparisons among them do not change. For either
+of the two initially negative coordinates $j$, both $P_j$ and $D_{jd}$
+stay zero. Therefore the slot for $i$ must be $P_i$ or $D_{id}$.
+This proves the shared-reference restriction.
+
+\section{Three moves that cannot cancel}
+Restrict to $x_d=0$ and order the remaining coordinates arbitrarily.
+Near $(1,1,1)$ all surviving nonreference features equal their own
+coordinate, and both reference features are zero. Each second-layer
+preactivation is affine on this slice. Write $z=(1,1,1)$ and take
+\[
+ u=(2,-1,-1),\qquad v=(-1,2,-1),\qquad w=(-1,-1,2).
+\]
+These vectors sum to zero. For a function $G$ on the slice put
+$\Delta_hG(t)=G(z+th)-G(z-th)$. For a single preactivation
+with value $b$ at $z$ and directional slope $m$ we have, for all
+sufficiently small positive $t$,
+\[
+ \rho(b+tm)-\rho(b-tm)=tm
+ \begin{cases}2&b>0,\\1&b=0,\\0&b<0.\end{cases}
+\]
+For $b\ne0$ take $t<|b|/(|m|+1)$. For $b=0$ use
+$\rho(s)-\rho(-s)=s$. The multiplier depends only on $b$, while
+$m$ is linear in the direction. Since the network is finite, a common
+positive radius works for every unit and all three directions. Thus
+\[
+ \Delta_u F(t)+\Delta_v F(t)+\Delta_w F(t)=0.
+\]
+For the target maximum, each forward value is $1+2t$ and each
+reverse value is $1+t$ when $0<t<1/2$. The sum is $3t>0$, a
+contradiction. Together with the construction this proves the theorem.
+
+\section{Checks and scope}
+The companion \texttt{test.py} enumerates subsets of the 20 nonzero
+features and rejects those that collide on any input pair used in
+Section 3. Of the $\binom{20}{5}=15504$ size-five subsets, 32 survive.
+These correspond to four references and two choices for each of the
+other three coordinates. The local proof excludes all 32 even if the
+second layer is arbitrarily wide. A separate rational test checks the
+construction on $13^4=28561$ inputs with coordinates $j/3$ for
+$-6\le j\le6$.
+
+In \texttt{Pool.lean}, the inductive predicates \texttt{Lin} and
+\texttt{Net} encode finite affine sums and sums of weighted rectified
+affine forms. The predicate \texttt{Exact} requires that for every
+input, each maximizing coordinate equals the output. Indices run
+from zero to three. The proof permits even zero self-comparisons.
+The theorems \texttt{forced}, \texttt{cancel} and \texttt{lower}
+implement the collision and perturbation arguments. The definitions
+\texttt{six} and \texttt{pool} give the matching construction.
+The final statement \texttt{Pool.optimum} uses only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound} with Lean and Mathlib
+v4.19.0. It has no dependency on the numerical tests.
+
+\paragraph{Disclosure.} OpenAI Codex assisted with proof development,
+formalization, experiments and writing. No claim of research priority
+or hardware speedup is made.
+\begin{thebibliography}{9}
+\bibitem{Safran} I. Safran, \emph{A Depth Hierarchy for Computing the
+Maximum in ReLU Networks via Extremal Graph Theory}, COLT 2026,
+PMLR 336, 5721--5742.
+\url{https://proceedings.mlr.press/v336/safran26a.html}.
+\end{thebibliography}
+\end{document}
