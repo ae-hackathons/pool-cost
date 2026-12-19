@@ -1,5 +1,9 @@
 # The Cost of Max
 
+**Formal proof in Lean 4**
+
+[Slides 10–12](talk.pdf#page=10) explain the proof and show the Lean code for the main steps. The appendix speaker notes contain the full source. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. The same ZIP is attached to the PDF.
+
 [Open the experiment](https://ae-hackathons.github.io/pool-cost/) · [Paper](paper.pdf) · [Lean proof](Pool.lean) · [Talk](talk.pdf)
 
 ![Network trace for four real inputs](cover.png)

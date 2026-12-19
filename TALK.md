@@ -133,3 +133,25 @@ Pool.lean, optimum
 lean.txt
 
 experiment.txt
+
+## Formal proof in Lean 4
+
+[Slides 10–12](talk.pdf#page=10) explain the proof and show the Lean code for the main steps. The appendix speaker notes contain the full source. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. The same ZIP is attached to the PDF.
+
+### 10. Six first-layer gates suffice
+
+Write R(x) = max(x, 0). The difference R(b) − R(−b) recovers b, even for negative inputs. Adding R(a − b) gives the larger input. Use this identity for two pairs and once more in the second layer.
+
+The construction has six first-layer gates and three second-layer gates. The theorem optimizes the first layer only.
+
+### 11. Five gates would force a shared reference
+
+Compare inputs that have different maxima. The first layer must distinguish each such pair. Four gates must detect increases in the four coordinates. A fifth must distinguish two constant negative inputs. Further comparisons force a common reference d.
+
+The forced lemma starts by comparing two constant vectors. The full proof handles every allowed choice of signed coordinates and ordered differences.
+
+### 12. A three-way tie rules out five gates
+
+Hold the reference at zero and the other inputs at one. Cycle the changes (2t, −t, −t) across those three inputs. For small t > 0 the three forward-minus-reverse gaps cancel for the network. For the true maximum each gap equals t.
+
+The proof covers any finite second layer. The first layer permits only ReLU of a signed coordinate or ordered difference, with no biases or skip connections.
