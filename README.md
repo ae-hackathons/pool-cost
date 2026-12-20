@@ -2,9 +2,9 @@
 
 > **Indago · Local Lean check**
 >
-> Indago’s local Lean checker passed 11 theorem declarations in one module. The hosted paper review has not run.
+> Indago’s local Lean checker passed 11 theorem declarations in one module.
 >
-> [Local verification record](INDAGO.md) · [Indago checker](https://github.com/ae-hackathons/indago/blob/5411ece1c63b38e4ed3aba070a323145e93eec06/backend/proofaudit/checks/lean/Check.lean)
+> [Indago report](https://indago.ae.studio/submissions/ab506b2d-855c-4545-a84b-2619f353f99a) (AE Studio sign-in) · [Local verification record](INDAGO.md) · [Indago checker](https://github.com/ae-hackathons/indago/blob/5411ece1c63b38e4ed3aba070a323145e93eec06/backend/proofaudit/checks/lean/Check.lean)
 
 **Formal proof in Lean 4**
 
