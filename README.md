@@ -2,13 +2,13 @@
 
 > **Indago · Local Lean check**
 >
-> Indago’s local Lean checker passed 11 theorem declarations in one module.
+> Indago formally verified Theorem 1 and rated the original paper “machine-clean, expert pending”. The revised unrefereed preprint strengthens the shared-reference theorem. All 11 Lean theorem declarations passed locally.
 >
-> [Indago report](https://indago.ae.studio/submissions/ab506b2d-855c-4545-a84b-2619f353f99a) (AE Studio sign-in) · [Local verification record](INDAGO.md) · [Indago checker](https://github.com/ae-hackathons/indago/blob/5411ece1c63b38e4ed3aba070a323145e93eec06/backend/proofaudit/checks/lean/Check.lean)
+> [Indago report](https://indago.ae.studio/submissions/ab506b2d-855c-4545-a84b-2619f353f99a) (AE Studio sign-in) · [Revision and verification record](INDAGO.md) · [Indago checker](https://github.com/ae-hackathons/indago/blob/5411ece1c63b38e4ed3aba070a323145e93eec06/backend/proofaudit/checks/lean/Check.lean)
 
 **Formal proof in Lean 4**
 
-[Slides 10–12](talk.pdf#page=10) explain the proof and show the Lean code for the main steps. The appendix speaker notes contain the full source. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. The same ZIP is attached to the PDF.
+[Slides 10–12](talk.pdf#page=10) explain the proof and show the Lean code for the main steps. The speaker notes document the original proof. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. Use the linked ZIP for the revised sources.
 
 [Open the experiment](https://ae-hackathons.github.io/pool-cost/) · [Paper](paper.pdf) · [Lean proof](Pool.lean) · [Talk](talk.pdf)
 

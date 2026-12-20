@@ -1,8 +1,18 @@
 # Indago verification for The Cost of Max: How many neurons does a neural network really need?
 
+## Revision 2
+
+Indago formally verified Theorem 1 and rated the original paper “machine-clean, expert pending”. The revised unrefereed preprint strengthens the shared-reference theorem. All 11 Lean theorem declarations passed locally.
+
+[Pool.forced](Pool.lean) now identifies the unique negative gate, its matching positive gate and the two mutually exclusive alternatives for each remaining slot. All selected comparisons use this same reference. The paper also limits the affine argument to the positive neighborhood used by the perturbations.
+
+The [fresh Lean build](lean.txt) reports only standard axioms. The separate enumeration left 32 of 15,504 five-feature subsets after the collision tests. The construction matched all 28,561 rational test inputs.
+
+## Original submission
+
 Checked [revision 7a962a4c](https://github.com/ae-hackathons/pool-cost/tree/7a962a4ca933c133337ebc1c6f8172a7091c2025) with Lean and Mathlib 4.19.0.
 
-## Local kernel replay
+## Original local kernel replay
 
 Indago’s local Lean checker passed 11 theorem declarations in one module. No checked module had a kernel rejection. The theorem dependencies used only standard Lean axioms.
 

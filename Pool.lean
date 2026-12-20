@@ -50,7 +50,10 @@ theorem separate (n : Net S f) (e : Exact f) (x y : X) (i : I)
   exact ne ((e x i hx).symm.trans ((same n h).trans (e y i hy)))
 
 theorem forced (n : Net S f) (e : Exact f) (small : S.card ≤ 5) :
-    ∃ d : I, ∀ i j, diff i j ∈ S → j = d := by
+    ∃ d : I, neg d ∈ S ∧ pos d ∈ S ∧
+      (∀ k, neg k ∈ S → k = d) ∧
+      (∀ i, i ≠ d → (pos i ∈ S ∨ diff i d ∈ S) ∧ ¬ (pos i ∈ S ∧ diff i d ∈ S)) ∧
+      (∀ i j, diff i j ∈ S → j = d) := by
   obtain ⟨u,hu,du⟩ := separate n e (fun _ => -2) (fun _ => -1) 0
     (fun _ => le_rfl) (fun _ => le_rfl) (by norm_num)
   obtain ⟨d,hd⟩ : ∃ d, neg d ∈ S := by
@@ -94,38 +97,60 @@ theorem forced (n : Net S f) (e : Exact f) (small : S.card ≤ 5) :
     | diff j k =>
       simp only [run] at dg
       split_ifs at dg <;> norm_num at dg
-  refine ⟨d,?_⟩
-  intro i j h
-  by_contra jd
-  have id : i ≠ d := by
-    intro he
-    subst i
-    cases (show diff d j = pos d from inj h pd rfl)
-  obtain ⟨g,hg,dg⟩ := separate n e
-    (fun a => if a=d then 0 else if a=i then 1 else -2)
-    (fun a => if a=d then 0 else if a=i then 2 else -1) i
-    (by intro a; simp only [if_neg id,if_true]; split_ifs <;> norm_num)
-    (by intro a; simp only [if_neg id,if_true]; split_ifs <;> norm_num)
-    (by norm_num [id])
-  cases g with
-  | neg a =>
-    cases (show neg a = neg d from inj hg hd rfl)
-    simp [run] at dg
-  | pos a =>
-    have ai : a ≠ i := by rintro rfl; cases (show pos a = diff a j from inj hg h rfl)
-    by_cases ad : a=d <;> norm_num [run,R,ai,ad,max_def] at dg
-  | diff a b =>
-    have ad : a ≠ d := by rintro rfl; cases (show diff a b = pos a from inj hg pd rfl)
-    by_cases bd : b=d
-    · have ai : a ≠ i := by
-        intro eq
-        subst a
-        have := (show diff i b = diff i j from inj hg h rfl)
-        cases this
-        contradiction
-      norm_num [run,R,ad,ai,bd,max_def] at dg
-    simp only [run,if_neg ad,if_neg bd] at dg
-    split_ifs at dg <;> norm_num at dg
+  have star : ∀ i j, diff i j ∈ S → j = d := by
+    intro i j h
+    by_contra jd
+    have id : i ≠ d := by
+      intro he
+      subst i
+      cases (show diff d j = pos d from inj h pd rfl)
+    obtain ⟨g,hg,dg⟩ := separate n e
+      (fun a => if a=d then 0 else if a=i then 1 else -2)
+      (fun a => if a=d then 0 else if a=i then 2 else -1) i
+      (by intro a; simp only [if_neg id,if_true]; split_ifs <;> norm_num)
+      (by intro a; simp only [if_neg id,if_true]; split_ifs <;> norm_num)
+      (by norm_num [id])
+    cases g with
+    | neg a =>
+      cases (show neg a = neg d from inj hg hd rfl)
+      simp [run] at dg
+    | pos a =>
+      have ai : a ≠ i := by rintro rfl; cases (show pos a = diff a j from inj hg h rfl)
+      by_cases ad : a=d <;> norm_num [run,R,ai,ad,max_def] at dg
+    | diff a b =>
+      have ad : a ≠ d := by rintro rfl; cases (show diff a b = pos a from inj hg pd rfl)
+      by_cases bd : b=d
+      · have ai : a ≠ i := by
+          intro eq
+          subst a
+          have := (show diff i b = diff i j from inj hg h rfl)
+          cases this
+          contradiction
+        norm_num [run,R,ad,ai,bd,max_def] at dg
+      simp only [run,if_neg ad,if_neg bd] at dg
+      split_ifs at dg <;> norm_num at dg
+  refine ⟨d,hd,pd,?_,?_,star⟩
+  · intro k hk
+    cases (show neg k = neg d from inj hk hd rfl)
+    rfl
+  intro i _
+  constructor
+  · obtain ⟨g,hg,hs⟩ := Finset.mem_image.mp (src i)
+    cases g with
+    | neg k => simp [slot] at hs; omega
+    | pos k =>
+      have h : k = i := Fin.ext hs
+      subst k
+      exact Or.inl hg
+    | diff k j =>
+      have h : k = i := Fin.ext hs
+      subst k
+      have hj := star i j hg
+      subst j
+      exact Or.inr hg
+  · rintro ⟨hp,hg⟩
+    cases (show pos i = diff i d from inj hp hg rfl)
+#print axioms forced
 
 noncomputable def slope (b : ℝ) := if b = 0 then (1:ℝ) else if b > 0 then 2 else 0
 theorem localOdd (b m : ℝ) :
@@ -228,7 +253,7 @@ theorem cancel {A B C : ℝ → X} (base : ∀ g ∈ S, Jet A B C (run g)) (n : 
 
 theorem lower (n : Net S f) (e : Exact f) : 6 ≤ S.card := by
   by_contra! small
-  obtain ⟨d,star⟩ := forced n e (by omega)
+  obtain ⟨d,_,_,_,_,star⟩ := forced n e (by omega)
   have perm : ∀ d : I, ∃ a b c : I, a ≠ d ∧ b ≠ d ∧ c ≠ d ∧ a ≠ b ∧ b ≠ c ∧
       ∀ i : I, i ≠ d →
       (if i=a then (2:ℤ) else -1)+(if i=b then (2:ℤ) else -1)+(if i=c then (2:ℤ) else -1) = 0 := by

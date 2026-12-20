@@ -1,2 +1,3 @@
 Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+'Pool.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Pool.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]

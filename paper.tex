@@ -6,7 +6,7 @@
 \newcommand{\R}{\mathbb R}
 \title{Six first-layer comparisons and sign gates suffice\\and are necessary for four-way max pooling}
 \author{Tiago de Gaspari}
-\date{Research note}
+\date{Unrefereed preprint}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -68,7 +68,9 @@ The vectors with all coordinates $-2$ and all coordinates $-1$ require
 some $N_d$. For each $i$, compare $e_i$ and $2e_i$, where $e_i$ is the
 $i$th unit vector. Only $P_i$ or a comparison $D_{ij}$ can separate
 them. These four disjoint groups and the negative feature exhaust a
-budget of five. Hence there is exactly one feature in each group.
+budget of five. Thus under $|S|\le5$ there is exactly one negative feature
+$N_d$ and exactly one member of each group
+$\{P_i\}\cup\{D_{ij}:j\ne i\}$.
 
 \paragraph{The reference must be carried.}
 Take $x_d=1$, $x_j=-2$ for all $j\ne d$, and increase all coordinates
@@ -81,14 +83,22 @@ Fix $i\ne d$. Hold $x_d=0$, start $x_i=1$ and set the other two
 coordinates to $-2$. Increase all three nonreference coordinates by one.
 The maximum increases. Comparisons among them do not change. For either
 of the two initially negative coordinates $j$, both $P_j$ and $D_{jd}$
-stay zero. Therefore the slot for $i$ must be $P_i$ or $D_{id}$.
-This proves the shared-reference restriction.
+stay zero. Only $P_i$ and $D_{id}$ can account for this change.
+
+\paragraph{Shared-reference conclusion (\texttt{Pool.forced}).}
+For an exact network with $|S|\le5$ there exists an index $d$
+such that $N_d,P_d\in S$, every negative gate in $S$ is $N_d$,
+and for each $i\ne d$ exactly one of $P_i,D_{id}$ belongs to $S$.
+Every $D_{ij}\in S$ has $j=d$. Uniqueness of the negative gate
+identifies this $d$ with the reference in the preceding argument.
 
 \section{Three moves that cannot cancel}
 Restrict to $x_d=0$ and order the remaining coordinates arbitrarily.
 Near $(1,1,1)$ all surviving nonreference features equal their own
 coordinate, and both reference features are zero. Each second-layer
-preactivation is affine on this slice. Write $z=(1,1,1)$ and take
+preactivation is affine in the part of this slice where all three
+remaining coordinates are positive. We use only this neighborhood:
+all six perturbed points below stay in it for $0<t<1/2$. Write $z=(1,1,1)$ and take
 \[
  u=(2,-1,-1),\qquad v=(-1,2,-1),\qquad w=(-1,-1,2).
 \]
@@ -102,8 +112,10 @@ sufficiently small positive $t$,
 \]
 For $b\ne0$ take $t<|b|/(|m|+1)$. For $b=0$ use
 $\rho(s)-\rho(-s)=s$. The multiplier depends only on $b$, while
-$m$ is linear in the direction. Since the network is finite, a common
-positive radius works for every unit and all three directions. Thus
+$m$ is linear in the direction. Take $\delta$ to be the minimum of $1/2$ and the finitely many
+bounds $|b|/(|m|+1)$ for nonzero $b$ over all units and directions.
+Then $\delta>0$, and for $0<t<\delta$ the whole calculation stays
+within the positive neighborhood. Thus for these $t$
 \[
  \Delta_u F(t)+\Delta_v F(t)+\Delta_w F(t)=0.
 \]
@@ -126,8 +138,9 @@ In \texttt{Pool.lean}, the inductive predicates \texttt{Lin} and
 affine forms. The predicate \texttt{Exact} requires that for every
 input, each maximizing coordinate equals the output. Indices run
 from zero to three. The proof permits even zero self-comparisons.
-The theorems \texttt{forced}, \texttt{cancel} and \texttt{lower}
-implement the collision and perturbation arguments. The definitions
+The theorem \texttt{Pool.forced} gives the shared-reference
+conclusion in Section 3. The theorems \texttt{cancel} and \texttt{lower}
+implement the perturbation argument and the lower bound. The definitions
 \texttt{six} and \texttt{pool} give the matching construction.
 The final statement \texttt{Pool.optimum} uses only \texttt{propext},
 \texttt{Classical.choice} and \texttt{Quot.sound} with Lean and Mathlib
